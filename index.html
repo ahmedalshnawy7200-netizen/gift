@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeartLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --p:#8e5bd6; --p2:#b79af0; --bg1:#f3ecff; --bg2:#e0d0fb; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; }
+  body { min-height:100vh; background:linear-gradient(160deg,var(--bg1),var(--bg2));
+         color:#3b2a63; overflow-x:hidden; text-align:center; }
+  section { min-height:100vh; padding:40px 20px; display:none; flex-direction:column;
+            align-items:center; justify-content:center; gap:18px; }
+  section.active { display:flex; animation:fade .8s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none} }
+
+  /* قلوب وفراشات عايمة */
+  .float { position:fixed; bottom:-40px; pointer-events:none; z-index:0;
+           animation:up linear forwards; opacity:.8; }
+  @keyframes up { to { transform:translateY(-115vh) rotate(40deg); opacity:0; } }
+  section, .player { position:relative; z-index:1; }
+
+  /* شاشة القفل */
+  .lock-card { background:rgba(255,255,255,.55); border-radius:40px; padding:40px 26px;
+               width:100%; max-width:380px; box-shadow:0 10px 40px #8e5bd633; }
+  .avatar { width:110px; height:110px; border-radius:50%; border:4px solid #fff;
+            object-fit:cover; background:var(--p2); margin-bottom:8px; }
+  input[type=password] { width:100%; padding:14px; border-radius:14px; border:2px solid var(--p2);
+                         text-align:center; font-size:16px; margin:14px 0; outline:none; }
+  button { background:var(--p); color:#fff; border:none; border-radius:14px; padding:14px 28px;
+           font-size:17px; font-weight:700; cursor:pointer; box-shadow:0 6px 18px #8e5bd655; }
+  button:active { transform:scale(.96); }
+  .err { color:#d33; min-height:22px; font-size:14px; }
+
+  h1 { font-size:34px; font-weight:900; color:var(--p); }
+  p.sub { color:#6d5a99; max-width:340px; line-height:1.8; }
+
+  /* سؤال بتحبيني */
+  .choices { display:flex; gap:16px; position:relative; height:120px; width:100%;
+             max-width:360px; justify-content:center; }
+  .choice { background:#fff; border-radius:18px; padding:18px 22px; font-weight:700;
+            box-shadow:0 6px 20px #8e5bd633; cursor:pointer; }
+  #noBtn { position:relative; transition:all .15s; }
+
+  /* تايم لاين */
+  .timeline { width:100%; max-width:380px; display:flex; flex-direction:column; gap:26px; }
+  .polaroid { background:#fff; padding:12px 12px 18px; border-radius:6px;
+              box-shadow:0 8px 24px #8e5bd633; transform:rotate(-2deg); }
+  .polaroid:nth-child(even) { transform:rotate(2deg); }
+  .polaroid img { width:100%; border-radius:4px; display:block; background:#eee; min-height:160px; }
+  .polaroid .cap { margin-top:10px; font-weight:700; }
+  .polaroid .date { font-size:12px; color:#9a86c9; }
+
+  /* مقياس الحب */
+  .meter { width:100%; max-width:340px; }
+  .heart-big { font-size:90px; transition:transform .1s; filter:drop-shadow(0 6px 10px #8e5bd666); }
+  input[type=range] { width:100%; accent-color:var(--p); margin:14px 0; }
+  .msg-card { background:#fff; border-radius:20px; padding:22px; line-height:2; max-width:380px;
+              box-shadow:0 8px 24px #8e5bd633; }
+
+  /* العداد */
+  .counter { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:100%; max-width:380px; }
+  .box { background:var(--p); color:#fff; border-radius:18px; padding:16px 6px; }
+  .box b { display:block; font-size:28px; }
+  .box span { font-size:13px; opacity:.9; }
+
+  .nav { margin-top:10px; }
+
+  /* مشغل الموسيقى */
+  .player { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); width:92%;
+            max-width:420px; background:#fff; border-radius:18px; padding:8px 14px;
+            display:flex; align-items:center; justify-content:space-between;
+            box-shadow:0 6px 22px #8e5bd655; z-index:5; font-size:14px; }
+  .player button { padding:6px 14px; font-size:16px; border-radius:50%; }
+</style>
+</head>
+<body>
+
+<!-- 1) القفل -->
+<section id="s0" class="active">
+  <div class="lock-card">
+    <img class="avatar" src="static/photos/avatar.jpg" onerror="this.style.visibility='hidden'">
+    <h1>جاهزه؟؟ ❤</h1>
+    <p class="sub">my everything</p>
+    <input id="pw" type="password" placeholder="password">
+    <div class="err" id="err"></div>
+    <button onclick="unlock()">Unlock</button>
+  </div>
+</section>
+
+<!-- 2) بتحبيني؟ -->
+<section id="s1">
+  <h1>بتحبيني؟ 💜</h1>
+  <div class="choices">
+    <div class="choice" onclick="go(2)">اه بحبك 💜</div>
+    <div class="choice" id="noBtn" onmouseover="runAway()" ontouchstart="runAway()">لأ 😢</div>
+  </div>
+</section>
+
+<!-- 3) الهدية + التايم لاين -->
+<section id="s2">
+  <h1>يروح قلبي ❤</h1>
+  <p class="sub">الهديه دي ليكي وبس ونفضل نضيف كل اللي بينا هنا</p>
+  <div class="timeline">
+    
+    <div class="polaroid">
+      <img src="static/photos/1.jpg" alt="">
+      <div class="cap">فاكره يوم ما قولتلك بحبك؟</div>
+      <div class="date">2025-11-18</div>
+    </div>
+    
+    <div class="polaroid">
+      <img src="static/photos/2.jpg" alt="">
+      <div class="cap">اول خروجه سوا</div>
+      <div class="date">2025-12-24</div>
+    </div>
+    
+    <div class="polaroid">
+      <img src="static/photos/3.jpg" alt="">
+      <div class="cap">يوم مميز لينا فاكراه؟</div>
+      <div class="date">2026-02-14</div>
+    </div>
+    
+  </div>
+  <button class="nav" onclick="go(3)">كمّل 💜</button>
+</section>
+
+<!-- 4) عايزه تعرفي بحبك قد ايه؟ -->
+<section id="s3">
+  <h2>عايزه تعرفي بحبك قد ايه؟</h2>
+  <div class="meter">
+    <div class="heart-big" id="heart">💜</div>
+    <input id="range" type="range" min="0" max="100" value="0" oninput="meter(this.value)">
+    <div id="meterTxt">لا لا بحبك اوي</div>
+  </div>
+  <div class="msg-card" id="finalMsg" style="display:none">انا عملت الهديه دي علشان عايز اقولك اني بحبك. بحب كل حاجه فيكي، ومهما ما وصفلك انا بحبك قد ايه مش هخلص. وبقا ده لينا احنا وبس، وربنا يخليكي ليا ❤</div>
+  <button class="nav" onclick="go(4)">كمّل 💜</button>
+</section>
+
+<!-- 5) بدايتنا (العداد) -->
+<section id="s4">
+  <h1>بدايتنا ❤</h1>
+  <div class="counter">
+    <div class="box"><b id="d">0</b><span>يوم</span></div>
+    <div class="box"><b id="h">0</b><span>ساعة</span></div>
+    <div class="box"><b id="m">0</b><span>دقيقة</span></div>
+    <div class="box"><b id="s">0</b><span>ثانية</span></div>
+  </div>
+  <p class="sub">كل ثانية بعدي وانا بفكر فيكي</p>
+</section>
+
+<!-- مشغل الموسيقى -->
+<div class="player">
+  <span>🎵 my everything</span>
+  <button onclick="toggleMusic()" id="playBtn">▶</button>
+</div>
+<audio id="audio" src="static/song.mp3" loop></audio>
+
+<script>
+const PASSWORD = "love";
+const START = new Date("2025-11-18T00:00:00");
+const LEVELS = ["لا لا بحبك اوي","اكتر من كده!","اكتر من الدنيا كلها","ملهاش حدود ❤"];
+
+function go(n) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function unlock() {
+  if (document.getElementById('pw').value.trim().toLowerCase() === PASSWORD.toLowerCase()) {
+    go(1); startMusic();
+  } else {
+    document.getElementById('err').textContent = 'الباسورد غلط 💔';
+  }
+}
+
+// زرار "لأ" بيهرب
+function runAway() {
+  const b = document.getElementById('noBtn');
+  b.style.left = (Math.random() * 160 - 80) + 'px';
+  b.style.top  = (Math.random() * 90 - 20) + 'px';
+}
+
+// مقياس الحب
+function meter(v) {
+  const h = document.getElementById('heart');
+  h.style.transform = 'scale(' + (1 + v / 40) + ')';
+  document.getElementById('meterTxt').textContent = LEVELS[Math.min(3, Math.floor(v / 26))];
+  if (v >= 98) document.getElementById('finalMsg').style.display = 'block';
+}
+
+// العداد
+function tick() {
+  let diff = Math.floor((new Date() - START) / 1000);
+  if (diff < 0) diff = 0;
+  document.getElementById('d').textContent = Math.floor(diff / 86400);
+  document.getElementById('h').textContent = Math.floor(diff % 86400 / 3600);
+  document.getElementById('m').textContent = Math.floor(diff % 3600 / 60);
+  document.getElementById('s').textContent = diff % 60;
+}
+setInterval(tick, 1000); tick();
+
+// قلوب وفراشات عايمة
+setInterval(() => {
+  const e = document.createElement('div');
+  e.className = 'float';
+  e.textContent = ['💜','🦋','💜','✨'][Math.floor(Math.random() * 4)];
+  e.style.left = Math.random() * 100 + 'vw';
+  e.style.fontSize = (14 + Math.random() * 20) + 'px';
+  e.style.animationDuration = (6 + Math.random() * 6) + 's';
+  document.body.appendChild(e);
+  setTimeout(() => e.remove(), 12000);
+}, 500);
+
+// الموسيقى
+const audio = document.getElementById('audio');
+function startMusic() { audio.play().then(() => playBtn.textContent = '⏸').catch(() => {}); }
+function toggleMusic() {
+  if (audio.paused) { audio.play(); playBtn.textContent = '⏸'; }
+  else { audio.pause(); playBtn.textContent = '▶'; }
+}
+document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+</script>
+</body>
+</html>
