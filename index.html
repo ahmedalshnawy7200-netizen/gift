@@ -9,7 +9,7 @@
 <style>
   :root { --p:#8e5bd6; --p2:#b79af0; --ink:#3b2a63; --soft:#6d5a99; }
   * { box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
-  html { scroll-behavior:smooth; }
+  html { scroll-behavior:smooth; overflow-x:hidden; width:100%; }
   body {
     min-height:100dvh; color:var(--ink); text-align:center; overflow-x:hidden;
     background:linear-gradient(135deg,#f6efff,#e4d4fc,#f3e6ff,#dccbfb);
@@ -84,7 +84,7 @@
   /* ===== مقياس الحب ===== */
   .meter { width:100%; max-width:340px; }
   .heart-big { font-size:90px; transition:transform .15s; filter:drop-shadow(0 8px 14px #8e5bd677); }
-  input[type=range] { width:100%; accent-color:var(--p); margin:16px 0; height:30px; }
+  input[type=range] { width:100%; accent-color:var(--p); margin:16px 0; height:30px; touch-action:none; }
   #meterTxt { font-weight:700; color:var(--soft); min-height:28px; }
   .msg-card { background:#fff; border-radius:24px; padding:24px; line-height:2.1; max-width:380px;
               box-shadow:0 12px 32px #8e5bd633; min-height:80px; }
